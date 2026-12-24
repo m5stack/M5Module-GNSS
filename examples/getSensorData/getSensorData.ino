@@ -22,13 +22,13 @@
 BMI270::BMI270 bmi270;
 Adafruit_BMP280 bmp(&Wire);
 
-void setup() {
+void setup()
+{
     // put your setup code here, to run once:
 
     Serial.begin(115200);
     Wire.begin(21, 22, 100000);
-    while (!Serial)
-        ;
+    while (!Serial);
 
     unsigned status = bmp.begin(BMP280_SENSOR_ADDR);
     if (!status) {
@@ -43,7 +43,8 @@ void setup() {
     bmi270.init(Wire, BIM270_SENSOR_ADDR);
 }
 
-void loop() {
+void loop()
+{
     // put your main code here, to run repeatedly:
     float x, y, z;
 

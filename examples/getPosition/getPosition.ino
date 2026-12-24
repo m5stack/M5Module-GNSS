@@ -22,23 +22,25 @@ static void printInt(unsigned long val, bool valid, int len);
 static void printDateTime(TinyGPSDate &d, TinyGPSTime &t);
 static void printStr(const char *str, int len);
 
-void setup() {
+void setup()
+{
     Serial.begin(115200);
     Serial2.begin(38400, SERIAL_8N1, 16, 17);
 
     Serial.println();
-    Serial.println(F(
-        "Sats HDOP  Latitude   Longitude   Fix  Date       Time     Date Alt   "
-        " Course Speed Card  Distance Course Card  Chars Sentences Checksum"));
+    Serial.println(
+        F("Sats HDOP  Latitude   Longitude   Fix  Date       Time     Date Alt   "
+          " Course Speed Card  Distance Course Card  Chars Sentences Checksum"));
     Serial.println(
         F("           (deg)      (deg)       Age                      Age  (m) "
           "   --- from GPS ----  ---- to London  ----  RX    RX        Fail"));
-    Serial.println(F(
-        "----------------------------------------------------------------------"
-        "------------------------------------------------------------------"));
+    Serial.println(
+        F("----------------------------------------------------------------------"
+          "------------------------------------------------------------------"));
 }
 
-void loop() {
+void loop()
+{
     static const double LONDON_LAT = 51.508131, LONDON_LON = -0.128002;
 
     printInt(gps.satellites.value(), gps.satellites.isValid(), 5);
@@ -50,18 +52,14 @@ void loop() {
     printFloat(gps.altitude.meters(), gps.altitude.isValid(), 7, 2);
     printFloat(gps.course.deg(), gps.course.isValid(), 7, 2);
     printFloat(gps.speed.kmph(), gps.speed.isValid(), 6, 2);
-    printStr(
-        gps.course.isValid() ? TinyGPSPlus::cardinal(gps.course.deg()) : "*** ",
-        6);
+    printStr(gps.course.isValid() ? TinyGPSPlus::cardinal(gps.course.deg()) : "*** ", 6);
 
     unsigned long distanceKmToLondon =
-        (unsigned long)TinyGPSPlus::distanceBetween(
-            gps.location.lat(), gps.location.lng(), LONDON_LAT, LONDON_LON) /
+        (unsigned long)TinyGPSPlus::distanceBetween(gps.location.lat(), gps.location.lng(), LONDON_LAT, LONDON_LON) /
         1000;
     printInt(distanceKmToLondon, gps.location.isValid(), 9);
 
-    double courseToLondon = TinyGPSPlus::courseTo(
-        gps.location.lat(), gps.location.lng(), LONDON_LAT, LONDON_LON);
+    double courseToLondon = TinyGPSPlus::courseTo(gps.location.lat(), gps.location.lng(), LONDON_LAT, LONDON_LON);
 
     printFloat(courseToLondon, gps.location.isValid(), 7, 2);
 
@@ -76,20 +74,21 @@ void loop() {
 
     smartDelay(1000);
 
-    if (millis() > 5000 && gps.charsProcessed() < 10)
-        Serial.println(F("No GPS data received: check wiring"));
+    if (millis() > 5000 && gps.charsProcessed() < 10) Serial.println(F("No GPS data received: check wiring"));
 }
 
 // This custom version of delay() ensures that the gps object
 // is being "fed".
-static void smartDelay(unsigned long ms) {
+static void smartDelay(unsigned long ms)
+{
     unsigned long start = millis();
     do {
         while (Serial2.available()) gps.encode(Serial2.read());
     } while (millis() - start < ms);
 }
 
-static void printFloat(float val, bool valid, int len, int prec) {
+static void printFloat(float val, bool valid, int len, int prec)
+{
     if (!valid) {
         while (len-- > 1) Serial.print('*');
         Serial.print(' ');
@@ -103,7 +102,8 @@ static void printFloat(float val, bool valid, int len, int prec) {
     smartDelay(0);
 }
 
-static void printInt(unsigned long val, bool valid, int len) {
+static void printInt(unsigned long val, bool valid, int len)
+{
     char sz[32] = "*****************";
     if (valid) sprintf(sz, "%ld", val);
     sz[len] = 0;
@@ -113,7 +113,8 @@ static void printInt(unsigned long val, bool valid, int len) {
     smartDelay(0);
 }
 
-static void printDateTime(TinyGPSDate &d, TinyGPSTime &t) {
+static void printDateTime(TinyGPSDate &d, TinyGPSTime &t)
+{
     if (!d.isValid()) {
         Serial.print(F("********** "));
     } else {
@@ -134,7 +135,8 @@ static void printDateTime(TinyGPSDate &d, TinyGPSTime &t) {
     smartDelay(0);
 }
 
-static void printStr(const char *str, int len) {
+static void printStr(const char *str, int len)
+{
     int slen = strlen(str);
     for (int i = 0; i < len; ++i) Serial.print(i < slen ? str[i] : ' ');
     smartDelay(0);
